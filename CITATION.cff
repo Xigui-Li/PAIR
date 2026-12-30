@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "Please cite the PAIR paper if you use this implementation."
+title: "PAIR for long-horizon PDE forecasting"
+type: software
+authors:
+  - family-names: Li
+    given-names: Xigui
+  - family-names: Zhang
+    given-names: Hongwei
+  - family-names: Jiang
+    given-names: Ruoxi
+  - family-names: Chen
+    given-names: Deshu
+  - family-names: Han
+    given-names: Limei
+  - family-names: Qi
+    given-names: Yuan
+  - family-names: Guo
+    given-names: Xin
+  - family-names: Cheng
+    given-names: Yuan
+preferred-citation:
+  type: conference-paper
+  title: "PAIR: Prediction with Additive Intermediate Readouts for Long-Horizon PDE Forecasting"
+  authors:
+    - family-names: Li
+      given-names: Xigui
+    - family-names: Zhang
+      given-names: Hongwei
+    - family-names: Jiang
+      given-names: Ruoxi
+    - family-names: Chen
+      given-names: Deshu
+    - family-names: Han
+      given-names: Limei
+    - family-names: Qi
+      given-names: Yuan
+    - family-names: Guo
+      given-names: Xin
+    - family-names: Cheng
+      given-names: Yuan
+  collection-title: "International Conference on Learning Representations"
+  year: 2027
+  url: "https://openreview.net/forum?id=4cITfILl6d"

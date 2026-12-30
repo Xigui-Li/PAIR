@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pair-pde"
+version = "0.1.0"
+description = "Prediction with additive intermediate readouts for long-horizon PDE forecasting"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "numpy>=1.24", "h5py>=3.8", "scipy>=1.10", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "ruff>=0.8"]
+dns = ["jax==0.6.2"]
+parquet = ["pyarrow>=15"]
+
+[tool.setuptools]
+packages = ["pair"]
+
+[tool.setuptools.package-data]
+pair = ["stats.json"]

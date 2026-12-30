@@ -1,0 +1,25 @@
+{
+  "revision": "1103c80a2975647674a07e08bcf5be0fe4c71ea1",
+  "files": {
+    "data/test/acoustic_scattering_discontinuous_chunk_18.hdf5": "ba1bd990bc0e4b5ac99722f93086350de7c2d00980acf7275de7bec119b7f55e",
+    "data/test/acoustic_scattering_discontinuous_chunk_19.hdf5": "ada4c55dd6ae5ee511fbc102e8448815377f1a67414fb7832af4af68b30339f4",
+    "data/train/acoustic_scattering_discontinuous_chunk_0.hdf5": "89cc58f6bc178c445980d86c8ac23326b7c948fa3ccf456d48771a103bdd8588",
+    "data/train/acoustic_scattering_discontinuous_chunk_1.hdf5": "261f8e55bc93039f36e5dd0a22e46578d260941afa7cb6271fe9376fe48764ab",
+    "data/train/acoustic_scattering_discontinuous_chunk_10.hdf5": "ee1dc55e60304166c4987cdd49c5444578ede98c95054166eb899a3bc75b412d",
+    "data/train/acoustic_scattering_discontinuous_chunk_11.hdf5": "a3bb691574f9db8446d7bd7d77e95aea3b0a0df0bbcb4f42ab7699bb7397db89",
+    "data/train/acoustic_scattering_discontinuous_chunk_12.hdf5": "852849eab35e2b70d86e6afc6dc1eeffb33c4fd28b1b073bc68ae7988d29fdc5",
+    "data/train/acoustic_scattering_discontinuous_chunk_13.hdf5": "58ef135e709d2078a91f435264a8106bad25cfefde9d63e01590a88c8109a4c3",
+    "data/train/acoustic_scattering_discontinuous_chunk_14.hdf5": "8a93647706406e72004f896265984c660d89bb973fc5230441b1550aba3b1e54",
+    "data/train/acoustic_scattering_discontinuous_chunk_15.hdf5": "f0c8ca1059c1ffcb8fd963cca05a6784e2c42aeaab90923ddedac9d549a8a0c0",
+    "data/train/acoustic_scattering_discontinuous_chunk_2.hdf5": "cd7f73617207688a39cdf40853a12e4c0a57a9f2c198168add324933f318b723",
+    "data/train/acoustic_scattering_discontinuous_chunk_3.hdf5": "74b98083be84d82fa1976eb1f17fbb09b3eb4ac3bc36b7549a189a0436a3b56f",
+    "data/train/acoustic_scattering_discontinuous_chunk_4.hdf5": "7cd0dba38b52e3cd97c3543cab994c1c3b2f09e4287ede8eef916201e4256502",
+    "data/train/acoustic_scattering_discontinuous_chunk_5.hdf5": "706b56b1ddd4c6a00b6721f8f882489ba80058b077c2ea5a9024d457fd7dacdf",
+    "data/train/acoustic_scattering_discontinuous_chunk_6.hdf5": "99ef738dde15999c4f1c0c736d1a0b76d7e32199e091fb1e0839b1b055e062c1",
+    "data/train/acoustic_scattering_discontinuous_chunk_7.hdf5": "f1af11966317488ab67f700c80594722c3f7037678c6b88f32aedd6b4a11ebf6",
+    "data/train/acoustic_scattering_discontinuous_chunk_8.hdf5": "1c0d74f83562a3446156741165f7d4b01f602c053f5116dc59938eaaabee7a26",
+    "data/train/acoustic_scattering_discontinuous_chunk_9.hdf5": "a08863920567dc8b233ee5eba0c16f974ebf165ea031082d3c46ecfc78dbeb10",
+    "data/valid/acoustic_scattering_discontinuous_chunk_16.hdf5": "4034dde5ced1ac0edfdc34098c2f0c24d9711df182b657149bbee3db0dbe824e",
+    "data/valid/acoustic_scattering_discontinuous_chunk_17.hdf5": "e816fd74fa644a61a0206ff590afd582ea372eb33505eca8eb2702c4a722fd91"
+  }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PAIR adds an intermediate prediction to U-Net for long-horizon PDE forecasting. Explore matched flow, reaction–diffusion and acoustic forecasts.">
+<title>PAIR · Long-horizon PDE forecasting</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/mark.svg">
+</head>
+<body class="b">
+<header class="cover" id="top">
+<div class="inner">
+<div class="head"><a class="brand" href="#top">PAIR</a><nav aria-label="Page sections"><a href="#forecasts">Forecasts</a><a href="#method">Method</a><a href="#results">Results</a><a href="#code">Code</a><a href="#cite">Citation</a></nav></div>
+<div class="copy">
+<div class="edition">ICLR 2027</div>
+<h1><span class="name">PAIR</span><span class="subject">Prediction with Additive Intermediate Readouts<br> for Long-Horizon PDE Forecasting</span></h1>
+<div class="links">
+       <a href="https://openreview.net/pdf?id=4cITfILl6d">Paper <small>PDF</small></a>
+       <a href="https://openreview.net/forum?id=4cITfILl6d">OpenReview</a>
+       <a href="https://github.com/Xigui-Li/PAIR">GitHub</a>
+       <a href="#cite">BibTeX</a>
+      </div></div>
+</div></header>
+<div class="credits"><p class="authors"><span>Xigui Li<sup>*</sup></span>, <span>Hongwei Zhang<sup>*</sup></span>, <span>Ruoxi Jiang</span>, <span>Deshu Chen</span>,<br> <span>Limei Han</span>, <span>Yuan Qi</span>, <span>Xin Guo</span>, <span>Yuan Cheng</span></p>
+      <p class="equal"><span>*</span> Equal contribution</p></div>
+<main>
+  <section id="forecasts">
+   <div class="toolrow"><h2>Forecasts</h2>   <div class="tasks" role="group" aria-label="Dataset">
+    <button data-task="ns" aria-pressed="true">Navier–Stokes</button>
+    <button data-task="rd" aria-pressed="false">Reaction–diffusion</button>
+    <button data-task="acoustic" aria-pressed="false">Acoustics</button>
+   </div>
+</div>
+   <div class="fields">
+   <figure><figcaption>Reference</figcaption><div><img id="ref" width="256" height="256" src="assets/forecasts/ns-100-ref.png" alt="Reference speed"></div></figure>
+   <figure><figcaption>U-Net</figcaption><div><img id="unet" width="256" height="256" src="assets/forecasts/ns-100-unet.png" alt="U-Net speed"></div></figure>
+   <figure><figcaption>U-Net + PAIR</figcaption><div><img id="pair" width="256" height="256" src="assets/forecasts/ns-100-pair.png" alt="U-Net with PAIR speed"></div></figure>
+  </div>
+
+   <div class="playback">
+    <button type="button" id="play" aria-label="Play rollout">Play</button>
+    <input type="range" min="1" max="100" value="100" step="1" aria-label="Forecast step" id="timeline">
+    <output for="timeline" id="counter">100 / 100</output>
+    <div class="steps" role="group" aria-label="Forecast step"><span>Step</span>
+    <button aria-pressed="false">1</button><button aria-pressed="false">10</button><button aria-pressed="false">50</button><button aria-pressed="true">100</button>
+   </div>
+
+   </div>
+     <div class="under">
+   <div id="case" aria-live="polite"></div>
+   <div class="scale" title="Fixed across all models and steps for this task."><span id="quantity">Speed</span><div class="keybar"><div class="ramp"></div><div class="ticks"><span id="low">0</span><span id="middle">2.125</span><span id="high">4.25</span></div></div></div>
+  </div>
+
+   <p class="note" id="observation">At step 100, look just above the center. PAIR retains the low-speed core and the arc of faster flow around it.</p>
+   <p class="note scale-info">The color scale stays fixed across all steps and all three panels for each task.</p>
+   <noscript>Enable JavaScript to change tasks and play the forecasts.</noscript>
+  </section>
+  <section id="method" class="section">
+   <h2>Method</h2>
+   <div class="body">
+   <p class="lead">PAIR learns a second prediction at an intermediate resolution.</p>
+   <p>A U-Net reconstructs the field at progressively finer resolutions. At an intermediate layer, PAIR predicts a coarse physical field. It lifts that field to the output grid and adds it to the final prediction. The loss compares their sum with the next observed field.</p>
+   <figure class="architecture"><img width="2134" height="768" src="assets/pair.png" alt="The intermediate and final predictions share features. The loss on their sum sends gradients back along both paths.">
+   <figcaption>Solid lines show predictions. Dashed lines trace the gradients back to the shared features.</figcaption></figure>
+   <p>We use a 3 × 3 convolution on the 64 × 64 feature grid. Fourier upsampling transfers the coarse prediction in periodic flow. Reaction–diffusion and acoustic scattering use bilinear interpolation. At each step the combined prediction becomes the next input.</p>
+   </div>
+  </section>
+  <section id="results" class="section">
+   <h2>Results</h2>
+   <div class="body"><p class="lead">After 100 steps, U-Net’s mean normalized error falls from 0.01395 to 0.003801 with PAIR.</p>
+   <p>Each comparison uses the same test cases for both models. We average over the test set within each training run, then over three runs.</p>
+     <div class="table-wrap">
+   <table>
+    <thead><tr><th>Task</th><th>Step</th><th>U-Net</th><th>U-Net + PAIR</th><th>Reduction</th></tr></thead>
+    <tbody>
+     <tr><th>Navier–Stokes<small>nMSE</small></th><td>100</td><td>1.395 × 10<sup>−2</sup></td><td>3.801 × 10<sup>−3</sup></td><td>72.8%</td></tr>
+     <tr><th>Reaction–diffusion<small>Physical MSE</small></th><td>99</td><td>1.027 × 10<sup>−4</sup></td><td>1.288 × 10<sup>−5</sup></td><td>87.5%</td></tr>
+     <tr><th>Acoustic scattering<small>Standardized MSE</small></th><td>100</td><td>4.460 × 10<sup>−2</sup></td><td>1.221 × 10<sup>−2</sup></td><td>72.6%</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+   <p class="note">Lower is better within each task. Acoustic evaluation spans 101 steps, with step 100 reported in Table 1.</p>
+   </div>
+  </section>
+  <section id="code" class="section">
+    <h2>Code &amp; data</h2>
+    <div class="body">
+     <h3>A four-step example on CPU</h3>
+     <p>Run these commands from the repository root to generate a Taylor–Green flow and compare four-step forecasts from two small models.</p>
+     <div class="codebox"><button data-copy="demo">Copy commands</button><pre id="demo">python -m pip install -e '.[test]'
+python -m pair.run demo --device cpu
+python -m pair.run demo --model unet --device cpu</pre></div>
+     <p>The repository covers the U-Net comparisons on all three tasks. See <a href="https://github.com/Xigui-Li/PAIR/blob/main/docs/data.md"><code>docs/data.md</code></a> for the datasets and <a href="https://github.com/Xigui-Li/PAIR/blob/main/docs/reproduction.md"><code>docs/reproduction.md</code></a> for training and evaluation. Pretrained weights are excluded.</p>
+     <h3>Data sources</h3>
+     <p>Periodic flow comes from <a href="https://github.com/envfluids/py2d">Py2D</a>. The reaction–diffusion fields come from <a href="https://darus.uni-stuttgart.de/api/access/datafile/133017">PDEBench</a> (Takamoto et al.). The acoustic panels show speed calculated from <a href="https://huggingface.co/datasets/polymathic-ai/acoustic_scattering_discontinuous">The Well</a> velocity fields (Ohana et al., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+     <p class="note">Each task uses one range spanning the reference and both predictions over the full animation. Blue indicates low values and red indicates high values. White marks the midpoint for speed and zero for the activator.</p>
+     <div id="downloads"><a href="assets/rollout.gif" download="PAIR-Navier-Stokes.gif">Navier–Stokes GIF</a></div>
+    </div>
+  </section>
+  <section id="cite" class="section">
+    <h2>Citation</h2>
+    <div class="body"><div class="codebox"><button data-copy="bib">Copy BibTeX</button><pre id="bib">@inproceedings{li2027pair,
+  title     = {{PAIR}: Prediction with Additive Intermediate Readouts for Long-Horizon {PDE} Forecasting},
+  author    = {Li, Xigui and Zhang, Hongwei and Jiang, Ruoxi and Chen, Deshu and Han, Limei and Qi, Yuan and Guo, Xin and Cheng, Yuan},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=4cITfILl6d}
+}</pre></div></div>
+  </section>
+</main>
+<footer><span>PAIR &nbsp; · &nbsp; ICLR 2027</span><a href="#top">Back to top</a></footer>
+<script src="assets/site.js"></script>
+</body></html>
