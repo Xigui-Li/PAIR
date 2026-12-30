@@ -59,7 +59,9 @@ const play = document.getElementById('play');
 const timeline = document.getElementById('timeline');
 const counter = document.getElementById('counter');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let current, step, timer, playing = false, generation = 0;
+const frameMs = 1000 / 20;
+let current, step, timer, nextFrame, playing = false, generation = 0;
+let autoPlay = !reducedMotion.matches;
 
 function seek(t) {
   const item = cases[current];
@@ -72,18 +74,19 @@ function seek(t) {
   stepButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(item.steps[i] === step)));
 }
 function pause() {
-  clearTimeout(timer);
+  cancelAnimationFrame(timer);
   playing = false;
   play.textContent = 'Play';
   play.setAttribute('aria-label','Play rollout');
 }
-function schedule() {
+function tick(now) {
   if (!playing) return;
-  const last = step === cases[current].max;
-  timer = setTimeout(() => {
-    seek(last ? 1 : step + 1);
-    schedule();
-  }, last ? 1900 : (step === 1 ? 410 : 85));
+  if (now >= nextFrame) {
+    const advance = 1 + Math.floor((now - nextFrame) / frameMs);
+    seek((step - 1 + advance) % cases[current].max + 1);
+    nextFrame += advance * frameMs;
+  }
+  timer = requestAnimationFrame(tick);
 }
 function start(restart) {
   pause();
@@ -91,13 +94,14 @@ function start(restart) {
   playing = true;
   play.textContent = 'Pause';
   play.setAttribute('aria-label','Pause rollout');
-  schedule();
+  nextFrame = performance.now() + frameMs;
+  timer = requestAnimationFrame(tick);
 }
-async function loadTask(button, auto) {
+async function loadTask(button) {
   const run = ++generation;
   const id = button.dataset.task;
   const item = cases[id];
-  const selected = current ? cases[current].steps.indexOf(step) : 3;
+  const selected = current ? cases[current].steps.indexOf(step) : (autoPlay ? 0 : 3);
   const position = selected >= 0 ? item.steps[selected] : Math.min(step,item.max);
   pause();
   play.disabled = timeline.disabled = true;
@@ -137,7 +141,7 @@ async function loadTask(button, auto) {
       document.getElementById(tick).textContent = item.range[i];
     });
     seek(position);
-    if (auto && !document.hidden) start(false);
+    if (autoPlay) start(false);
   } catch {
     if (run === generation) document.querySelector('#case').textContent = 'Could not load the rollout. Select the task again to retry.';
   } finally {
@@ -147,13 +151,26 @@ async function loadTask(button, auto) {
     }
   }
 }
-play.addEventListener('click', () => playing ? pause() : start(true));
-timeline.addEventListener('input', () => { pause(); seek(Number(timeline.value)); });
-taskButtons.forEach(b => b.addEventListener('click', () => loadTask(b,playing)));
-stepButtons.forEach((b,i) => b.addEventListener('click', () => { pause(); seek(cases[current].steps[i]); }));
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) pause(); });
-loadTask(taskButtons[0], !reducedMotion.matches);
+function stopPlayback() {
+  autoPlay = false;
+  pause();
+}
+play.addEventListener('click', () => {
+  if (playing) stopPlayback();
+  else {
+    autoPlay = true;
+    start(true);
+  }
+});
+timeline.addEventListener('input', () => { stopPlayback(); seek(Number(timeline.value)); });
+taskButtons.forEach(b => b.addEventListener('click', () => loadTask(b)));
+stepButtons.forEach((b,i) => b.addEventListener('click', () => { stopPlayback(); seek(cases[current].steps[i]); }));
+// Browsers suspend animation frames in background tabs. Reset the clock on return.
+document.addEventListener('visibilitychange', () => {
+  if (playing && !document.hidden) nextFrame = performance.now() + frameMs;
+});
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) stopPlayback(); });
+loadTask(taskButtons[0]);
 
 for (const img of fields.querySelectorAll('figure div')) {
   img.addEventListener('pointermove', event => {

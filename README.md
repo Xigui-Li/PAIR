@@ -1,8 +1,8 @@
 ![PAIR — Prediction with Additive Intermediate Readouts for Long-Horizon PDE Forecasting. ICLR 2027.](assets/cover.png)
 
 <p align="center">
-  Xigui&nbsp;Li<sup>*</sup>, Hongwei&nbsp;Zhang<sup>*</sup>, Ruoxi&nbsp;Jiang, Deshu&nbsp;Chen, Limei&nbsp;Han, Yuan&nbsp;Qi, Xin&nbsp;Guo, Yuan&nbsp;Cheng<br>
-  <sub>* Equal contribution</sub>
+  Xigui&nbsp;Li<sup>*</sup>, Hongwei&nbsp;Zhang<sup>*</sup>, Ruoxi&nbsp;Jiang<sup>†</sup>, Deshu&nbsp;Chen, Limei&nbsp;Han, Yuan&nbsp;Qi, Xin&nbsp;Guo<sup>†</sup>, Yuan&nbsp;Cheng<sup>†</sup><br>
+  <sub>* Equal contribution &nbsp; · &nbsp; † Corresponding authors</sub>
 </p>
 <p align="center">
   <a href="https://xigui-li.github.io/PAIR/"><b>Project page</b></a> &nbsp; · &nbsp;
