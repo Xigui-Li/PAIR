@@ -5,9 +5,9 @@ Run all commands from the project root after [preparing the datasets](data.md). 
 ## Experiments
 
 ```bash
-python -m pair.run ns --model pair --workers 4 --seed 42
-python -m pair.run rd --model pair --workers 4 --seed 42
-torchrun --standalone --nproc-per-node=2 -m pair.run acoustic --model pair --workers 4 --seed 42
+python -m pair.run ns --model pair --workers 4
+python -m pair.run rd --model pair --workers 4
+torchrun --standalone --nproc-per-node=2 -m pair.run acoustic --model pair --workers 4
 ```
 
 The last command splits the global batch of 32 across two GPUs. The single-process command also works for acoustic data with sufficient memory. Reducing `--batch-size` or `--epochs` changes the training protocol. Give exploratory runs a separate `--out` directory.
@@ -36,7 +36,7 @@ RD and acoustic selection use standardized MSE over 20-step validation rollouts,
 The following checks were run locally with Python 3.10, PyTorch 2.4.1, NumPy 1.26.4, h5py 3.12.1, SciPy 1.14.1 and Matplotlib 3.9.2. Py2D used JAX 0.6.2 on CPU.
 
 - A short 512² Py2D run of 500 solver steps produced a first observed velocity frame within 2.3e−15 maximum absolute error of the archived IC1 data. Conversions of the first two saved snapshots of both initial conditions were checked separately.
-- For both models on all three tasks, the CPU forward pass using the original seed-42 weights matched the original implementation exactly on one input per model. A separate training check verified finite gradients and an optimizer update on real samples in each of those six configurations.
+- For both models on all three tasks, the CPU forward pass using the original weights matched the original implementation exactly on one input per model. A separate training check verified finite gradients and an optimizer update on real samples in each of those six configurations.
 - Each of these checkpoints completed a full rollout on the first test case. At steps 1, 10, 50 and the reported endpoint, the largest relative discrepancy in error from the archived case was below 0.04%. These checks used original checkpoints held by the authors.
 - All 72 archived errors in [table1.json](../results/table1.json) were checked against the original case arrays. The repository does not bundle the original checkpoints or case arrays. A separate check recovered all 101 frames of the first RD trajectory from its archived Parquet shard exactly.
 - The offline CPU demo exercises data generation, training, validation, checkpointing and rollout. Two-process CPU distributed training was also exercised. The release checks did not repeat the full 18-run training sweep or the full DNS. GPU training, hardware, data order and the refactored training loop can change retrained results.

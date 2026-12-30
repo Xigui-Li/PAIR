@@ -1,7 +1,6 @@
 const cases = {
   "ns": {
     "case": 0,
-    "seed": 42,
     "variable": "Speed",
     "steps": [
       1,
@@ -18,7 +17,6 @@ const cases = {
   },
   "rd": {
     "case": 922,
-    "seed": 43,
     "variable": "Activator",
     "steps": [
       1,
@@ -35,7 +33,6 @@ const cases = {
   },
   "acoustic": {
     "case": 10,
-    "seed": 43,
     "variable": "Speed",
     "steps": [
       1,
@@ -54,7 +51,12 @@ const cases = {
 const taskButtons = Array.from(document.querySelectorAll('[data-task]'));
 const stepButtons = Array.from(document.querySelectorAll('.steps button'));
 const fields = document.querySelector('.fields');
-const images = Array.from(fields.querySelectorAll('img'));
+const panels = Array.from(fields.querySelectorAll('img'), img => ({
+  id: img.id,
+  box: img.parentElement,
+  label: img.closest('figure').querySelector('figcaption').textContent
+}));
+let frames = [];
 const play = document.getElementById('play');
 const timeline = document.getElementById('timeline');
 const counter = document.getElementById('counter');
@@ -66,8 +68,11 @@ let autoPlay = !reducedMotion.matches;
 function seek(t) {
   const item = cases[current];
   step = Math.min(item.max, Math.max(1,t));
-  fields.style.setProperty('--col', -((step - 1) % 10) * 10 + '%');
-  fields.style.setProperty('--row', -Math.floor((step - 1) / 10) * 10 + '%');
+  const col = (step - 1) % 10;
+  const row = Math.floor((step - 1) / 10);
+  for (const {ctx, sheet, size} of frames) {
+    ctx.drawImage(sheet, col * size, row * size, size, size, 0, 0, size, size);
+  }
   counter.textContent = step + ' / ' + item.max;
   timeline.value = step;
   timeline.style.setProperty('--progress', (step - 1) / (item.max - 1) * 100 + '%');
@@ -108,14 +113,20 @@ async function loadTask(button) {
   stepButtons.forEach(b => { b.disabled = true; });
   document.querySelector('#case').textContent = 'Loading ' + button.textContent + '…';
   try {
-    const sources = images.map(img => {
-      const src = 'assets/rollouts/' + id + '-' + img.id + '.webp';
-      return window.embeddedImages?.[src] || src;
-    });
-    await Promise.all(sources.map(src => {
-      const img = new Image();
-      img.src = src;
-      return img.decode();
+    // Decode once per task. The loop only copies one tile per panel.
+    const decoded = await Promise.all(panels.map(async panel => {
+      const src = 'assets/rollouts/' + id + '-' + panel.id + '.webp';
+      const sheet = new Image();
+      sheet.src = window.embeddedImages?.[src] || src;
+      await sheet.decode();
+      const size = sheet.naturalWidth / 10;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', panel.label + ' · ' + button.textContent + ' ' + item.variable.toLowerCase());
+      const ctx = canvas.getContext('2d', {alpha: false});
+      if (!ctx) throw new Error('Canvas unavailable');
+      return {ctx, sheet, size};
     }));
     if (run !== generation) return;
     current = id;
@@ -128,13 +139,10 @@ async function loadTask(button) {
     taskButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     timeline.max = item.max;
     stepButtons.forEach((b,i) => { b.textContent = item.steps[i]; });
-    images.forEach((img,i) => {
-      img.src = sources[i];
-      img.classList.add('film');
-      img.alt = img.closest('figure').querySelector('figcaption').textContent + ' · ' + button.textContent + ' ' + item.variable.toLowerCase();
-    });
+    frames = decoded;
+    panels.forEach((panel, i) => panel.box.replaceChildren(frames[i].ctx.canvas));
     document.querySelector('#case').textContent =
-      button.textContent + '  ·  Case ' + item.case + '  ·  Seed ' + item.seed;
+      button.textContent + '  ·  Case ' + item.case;
     document.querySelector('#quantity').textContent = item.variable;
     // All frames in a task share the same normalization and colorbar.
     ['low', 'middle', 'high'].forEach((tick, i) => {

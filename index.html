@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="PAIR adds an intermediate prediction to U-Net for long-horizon PDE forecasting. Explore matched flow, reaction–diffusion and acoustic forecasts.">
 <title>PAIR · Long-horizon PDE forecasting</title>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=3">
 <link rel="icon" href="assets/mark.svg">
 </head>
 <body class="b">
@@ -96,7 +96,7 @@ python -m pair.run demo --model unet --device cpu</pre></div>
      <h3>Data sources</h3>
      <p>Periodic flow comes from <a href="https://github.com/envfluids/py2d">Py2D</a>. The reaction–diffusion fields come from <a href="https://darus.uni-stuttgart.de/api/access/datafile/133017">PDEBench</a> (Takamoto et al.). The acoustic panels show speed calculated from <a href="https://huggingface.co/datasets/polymathic-ai/acoustic_scattering_discontinuous">The Well</a> velocity fields (Ohana et al., <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
      <p class="note">Each task uses one range spanning the reference and both predictions over the full animation. Blue indicates low values and red indicates high values. White marks the midpoint for speed and zero for the activator.</p>
-     <div id="downloads"><a href="assets/rollout.gif" download="PAIR-Navier-Stokes.gif">Navier–Stokes GIF</a></div>
+     <div id="downloads"><a href="assets/rollout.gif?v=2" download="PAIR-Navier-Stokes.gif">Navier–Stokes GIF</a></div>
     </div>
   </section>
   <section id="cite" class="section">
@@ -111,5 +111,5 @@ python -m pair.run demo --model unet --device cpu</pre></div>
   </section>
 </main>
 <footer><span>PAIR &nbsp; · &nbsp; ICLR 2027</span><a href="#top">Back to top</a></footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=3"></script>
 </body></html>

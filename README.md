@@ -27,11 +27,11 @@ python -m pair.run demo --device cpu
 python -m pair.run demo --model unet --device cpu
 ```
 
-Compare `runs/demo/pair/42/test.json` and `runs/demo/unet/42/test.json`. Use `--evaluate` to load a completed run, or `python -m pytest -q` to run the tests.
+Compare the two `test.json` files under `runs/demo/`. Use `--evaluate` to load a completed run, or `python -m pytest -q` to run the tests.
 
 ## Navier–Stokes forecasts
 
-![100-step Navier–Stokes rollout showing reference, U-Net and U-Net with PAIR on a fixed speed scale from 0 to 4.25.](assets/rollout.gif)
+![100-step Navier–Stokes rollout showing reference, U-Net and U-Net with PAIR on a fixed speed scale from 0 to 4.25.](assets/rollout.gif?v=2)
 
 All three panels share one speed scale (0 to 4.25) for the entire rollout. At [step 100](assets/rollout.png), the reference has a blue low-speed core near the center. PAIR captures the core and the red arc around it. U-Net predicts a broad high-speed region there.
 
@@ -104,9 +104,9 @@ The full datasets require substantial storage. Read the data guide before runnin
 For one periodic-flow experiment, prepare the data first and then run
 
 ```bash
-python -m pair.run ns --model unet --seed 42
-python -m pair.run ns --model pair --seed 42
-python -m pair.run ns --model pair --seed 42 --evaluate
+python -m pair.run ns --model unet
+python -m pair.run ns --model pair
+python -m pair.run ns --model pair --evaluate
 ```
 
 Use `rd` or `acoustic` for the other tasks. See [reproduction instructions](docs/reproduction.md) for distributed training, resuming, the full seed sweep and numerical checks.

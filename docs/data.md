@@ -4,7 +4,7 @@ Run the commands from the project root. Training reads HDF5 lazily. The reposito
 
 ## Periodic Navier–Stokes
 
-Use a fresh checkout of [Py2D](https://github.com/envfluids/py2d) at the revision used by the experiments. The generator checks the Git revision and the SHA-256 digests of both initial conditions.
+Use a fresh checkout of [Py2D](https://github.com/envfluids/py2d) at the revision used by the experiments. The generator checks the revision and both initial conditions.
 
 ```bash
 python -m pip install -e '.[dns]'
@@ -49,7 +49,7 @@ python tools/download.py rd
 
 This fetches [DaRUS file 133017](https://darus.uni-stuttgart.de/api/access/datafile/133017) to `data/rd.h5` (13.24 GB) and checks the catalog MD5. A system installation of curl is required for downloads. The loader reads the official `0000/data` layout or a repacked `tensor` array of shape [1000, 101, 128, 128, 2]. The paper used an HDF5 repack of [these Parquet files](https://huggingface.co/datasets/Nionio/PDEBench_2D_diff-react/tree/8f5ac9c55f233a8c3bad0f7793d4e6b4ef1c665c). The original data audit found exact agreement for trajectory 0000 and selected frames of four additional trajectories. That check covered a subset.
 
-To rebuild the training tensor from the exact Parquet revision instead, use an empty data directory and run `python -m pip install -e ".[parquet]"` followed by `python tools/repack_rd.py`. This alternative verifies 51 shards (26.6 GB) and writes the same `data/rd.h5` destination (allow an additional 13.3 GB). It checks each trajectory after writing. The bundled [checksums](../tools/rd.json) and grid ordering are specific to this revision.
+To rebuild the training tensor from the exact Parquet revision instead, use an empty data directory and run `python -m pip install -e ".[parquet]"` followed by `python tools/repack_rd.py`. This alternative verifies 51 shards (26.6 GB) and writes the same `data/rd.h5` destination (allow an additional 13.3 GB). It checks each trajectory after writing. The grid ordering is specific to this revision.
 
 The fields are activator and inhibitor with zero-flux boundaries. NumPy generator seed 20260909 permutes all 1,000 trajectories. Sort the first 800, next 100 and last 100 IDs within each split. Training uses transitions 1→2 through 99→100. The test input is frame 1. Frozen channel statistics in [stats.json](../pair/stats.json) use all 101 frames from training trajectories. For the underlying simulator see [PDEBench](https://github.com/pdebench/PDEBench/blob/main/pdebench/data_gen/src/sim_diff_react.py).
 
@@ -59,7 +59,7 @@ The fields are activator and inhibitor with zero-flux boundaries. NumPy generato
 python tools/download.py acoustic
 ```
 
-This downloads 20 HDF5 files from [The Well](https://huggingface.co/datasets/polymathic-ai/acoustic_scattering_discontinuous) to `data/acoustic/data/{train,valid,test}/` (about 162 GB). The [manifest](../tools/acoustic.json) pins the revision and SHA-256 values. Rerun the same command after a network interruption. The original [generation scripts](https://huggingface.co/datasets/polymathic-ai/acoustic_scattering_discontinuous/tree/1103c80a2975647674a07e08bcf5be0fe4c71ea1/generation) use Clawpack.
+This downloads 20 HDF5 files from [The Well](https://huggingface.co/datasets/polymathic-ai/acoustic_scattering_discontinuous) to `data/acoustic/data/{train,valid,test}/` (about 162 GB). Rerun the same command after a network interruption. The original [generation scripts](https://huggingface.co/datasets/polymathic-ai/acoustic_scattering_discontinuous/tree/1103c80a2975647674a07e08bcf5be0fe4c71ea1/generation) use Clawpack.
 
 Retain 16/2/2 files for training, validation and testing. Each file contains 100 trajectories with 102 frames. Inputs contain pressure, both velocity components, density and sound speed. The last two fields stay fixed at every step. Train on all adjacent pairs. Frozen normalization uses trajectories 0, 25, 50 and 75 in every training file, frames 0, 25, 50, 75 and 101, and every eighth point on each spatial axis. Training uses the full spatial grid.
 
